@@ -1,0 +1,2321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Simulator Pro — Simulasi Ujian Operasional Turbin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* Custom scrollbar for clean look */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
+
+  <!-- Mobile Top Header -->
+  <header class="lg:hidden bg-[#0f172a] text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-md">
+    <div class="flex items-center gap-3">
+      <button id="mobile-menu-btn" type="button" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 focus:outline-none" aria-label="Buka Menu">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+      <div>
+        <h1 class="font-bold text-sm leading-tight">E-Simulator Pro</h1>
+        <p class="text-[11px] text-slate-400">Ujian Operasional Turbin (Level 1)</p>
+      </div>
+    </div>
+    <button onclick="openScoreReport()" class="text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 px-3 py-1.5 rounded-lg transition">
+      Skor & Hasil
+    </button>
+  </header>
+
+  <!-- Mobile Drawer Overlay -->
+  <div id="sidebar-overlay" class="fixed inset-0 bg-slate-900/50 z-40 hidden lg:hidden backdrop-blur-xs" onclick="toggleSidebar(false)"></div>
+
+  <!-- Left Sidebar -->
+  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-80 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shrink-0">
+    <!-- Brand Header -->
+    <div class="bg-[#0f172a] text-white p-5 flex items-center justify-between">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <h1 class="font-bold text-base tracking-tight">E-Simulator Pro</h1>
+        </div>
+        <p class="text-xs text-slate-400 mt-0.5">Ujian Operasional Turbin • Level 1</p>
+      </div>
+      <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 text-slate-400 hover:text-white rounded-lg">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Scrollable Sidebar Content -->
+    <div class="flex-1 overflow-y-auto p-4 space-y-5">
+      <!-- Modul Ujian Section -->
+      <div>
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3 px-1">MODUL UJIAN</p>
+        <div id="module-cards" class="space-y-2.5">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Navigator Nomor Soal -->
+      <div class="border-t border-slate-100 pt-4">
+        <div class="flex items-center justify-between mb-2.5 px-1">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">NAVIGASI SOAL MODUL</p>
+          <span id="nav-module-badge" class="text-[11px] font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">Pilihan Ganda</span>
+        </div>
+        <div class="flex items-center gap-3 text-[11px] text-slate-500 mb-2.5 px-1">
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500 inline-block"></span> Benar</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-rose-500 inline-block"></span> Salah</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-slate-200 inline-block"></span> Belum</span>
+        </div>
+        <div id="question-grid" class="grid grid-cols-6 gap-1.5 max-h-56 overflow-y-auto p-1">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar Footer Actions -->
+    <div class="p-4 border-t border-slate-200 bg-slate-50 space-y-2">
+      <button onclick="openScoreReport()" class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-xl shadow-xs transition flex items-center justify-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+        </svg>
+        Lihat Rekap Skor & Hasil
+      </button>
+      <button onclick="showResetModal()" class="w-full py-2 px-4 bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 hover:border-rose-200 font-medium text-xs rounded-xl transition flex items-center justify-center gap-1.5">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+        </svg>
+        Reset Semua Progres
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 flex flex-col items-center">
+    <div id="app-container" class="w-full max-w-3xl">
+      <!-- Dynamic View Rendered Here -->
+    </div>
+  </main>
+
+  <!-- Custom Confirmation Modal (No browser confirm/alert) -->
+  <div id="reset-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100 fade-in">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-center text-slate-900">Reset Semua Simulasi?</h3>
+      <p class="text-sm text-slate-500 text-center mt-2">
+        Seluruh riwayat jawaban dan perhitungan skor pada ketiga modul (150 soal) akan dihapus dan dikembalikan ke awal.
+      </p>
+      <div class="flex gap-3 mt-6">
+        <button onclick="hideResetModal()" class="flex-1 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm rounded-xl transition">
+          Batal
+        </button>
+        <button onclick="confirmReset()" class="flex-1 py-2.5 px-4 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm rounded-xl transition">
+          Ya, Reset Sekarang
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg hidden items-center gap-2.5 fade-in">
+    <span id="toast-icon" class="text-emerald-400">✓</span>
+    <span id="toast-msg">Pesan</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // BANK SOAL LENGKAP (150 SOAL DARI PDF SOAL PETUGAS TURBINE LEVEL 1)
+    // =========================================================================
+    const QUESTIONS = [
+      // BAGIAN I: PILIHAN GANDA (1 - 68)
+      {
+        id: 1,
+        module: 'pg',
+        question: 'Ketebalan minimum lapisan oli bantalan ...... seiring dengan penurunan suhu oli pelumas.',
+        options: { A: 'Meningkat', B: 'Menurun', C: 'Tetap tidak berubah', D: 'Naik Turun' },
+        answer: ['A']
+      },
+      {
+        id: 2,
+        module: 'pg',
+        question: 'Jarak bebas yang tidak cukup pada ...... akan menyebabkan suhu naik.',
+        options: { A: 'Bantalan utama', B: 'Pelapis bantalan', C: 'Bantalan dorong', D: 'Bantalan Depan' },
+        answer: ['C']
+      },
+      {
+        id: 3,
+        module: 'pg',
+        question: 'Tingkat getaran generator turbin uap diwakili oleh ......',
+        options: { A: 'Nilai getaran pondasi', B: 'Nilai getaran silinder', C: 'Getaran bantalan dan jurnal', D: 'Nilai getaran tanah relatif terhadap rumah bantalan' },
+        answer: ['C']
+      },
+      {
+        id: 4,
+        module: 'pg',
+        question: 'Suhu oli turbin uap selama start-up panas tidak boleh lebih rendah dari ......',
+        options: { A: '30 °C', B: '38 °C', C: '35 °C', D: '25 °C' },
+        answer: ['B']
+      },
+      {
+        id: 5,
+        module: 'pg',
+        question: 'Start-up panas turbin uap. Suhu uap umumnya harus 50–80 °C lebih tinggi daripada suhu logam silinder atas tahap pengaturan, agar ......',
+        options: { A: 'Menghindari pembengkokan rotor', B: 'Mencegah water hammer di turbin', C: 'Mencegah silinder menyusut karena pendinginan', D: 'Mencegah Udara Dingin Masuk' },
+        answer: ['C']
+      },
+      {
+        id: 6,
+        module: 'pg',
+        question: 'Jika suhu uap awal dinaikkan sementara kondisi lain tetap tidak berubah, efisiensi internal relatif turbin ......',
+        options: { A: 'Meningkat', B: 'Menurun', C: 'Tetap tidak berubah', D: 'Meningkat terlebih dahulu kemudian menurun' },
+        answer: ['A']
+      },
+      {
+        id: 7,
+        module: 'pg',
+        question: 'Setelah kabel terbakar, terlepas dari keadaannya, Anda harus segera ......',
+        options: { A: 'Memadamkan dengan air', B: 'Melakukan ventilasi', C: 'Memadamkan dengan alat pemadam api', D: 'Memutus aliran listrik' },
+        answer: ['D']
+      },
+      {
+        id: 8,
+        module: 'pg',
+        question: 'Saat bukaan katup pengatur tertentu terus meningkat, kecepatan aliran uap dalam langkah efektif adalah ......',
+        options: { A: 'Sedikit berubah', B: 'Terus meningkat', C: 'Tetap tidak berubah', D: 'Terus menurun' },
+        answer: ['D']
+      },
+      {
+        id: 9,
+        module: 'pg',
+        question: 'Saat menghidupkan turbin uap dalam keadaan panas, suhu uap umumnya harus 50–80 °C lebih tinggi daripada suhu logam silinder atas tahap pengaturan agar ......',
+        options: { A: 'Mempermudah penyesuaian pembakaran boiler', B: 'Menghindari pembengkokan ROTOR', C: 'Mencegah water hammer pada turbin uap', D: 'Menghindari penyusutan silinder akibat pendinginan' },
+        answer: ['D']
+      },
+      {
+        id: 10,
+        module: 'pg',
+        question: 'Saat tekanan meningkat, panas penguapan air ......',
+        options: { A: 'Tidak berhubungan dengan perubahan tekanan', B: 'Tetap tidak berubah', C: 'Meningkat', D: 'Menurun' },
+        answer: ['D']
+      },
+      {
+        id: 11,
+        module: 'pg',
+        question: 'Penyesuaian daya turbin uap terutama dicapai dengan mengubah ...... turbin.',
+        options: { A: 'Kecepatan', B: 'Mode operasi', C: 'Pengambilan uap', D: 'Pengambilan uap (opsi duplikat sesuai dokumen sumber)' },
+        answer: ['C']
+      },
+      {
+        id: 12,
+        module: 'pg',
+        question: 'Panas yang dikonsumsi oleh generator turbin uap untuk menghasilkan energi listrik 1 KW/jam disebut ......',
+        options: { A: 'Konsumsi panas', B: 'Laju panas', C: 'Efisiensi termal', D: 'Aliran panas' },
+        answer: ['B']
+      },
+      {
+        id: 13,
+        module: 'pg',
+        question: 'Ketika turbin uap mulai beroperasi melebihi kecepatan kritis, getaran ...... harus memicu penghentian dan penyebabnya harus diperiksa.',
+        options: { A: 'Melebihi 0,1 mm', B: 'Melebihi 0,05 mm', C: 'Melebihi 0,03 mm', D: 'Melebihi 0,12 MM' },
+        answer: ['A']
+      },
+      {
+        id: 14,
+        module: 'pg',
+        question: 'Jika proteksi perpindahan aksial turbin uap aktif selama pengoperasian, turbin harus segera dimatikan untuk mencegah ......',
+        options: { A: 'Kerusakan pada cakram dorong atau gesekan pada jalur aliran', B: 'Kerusakan pada bantalan dorong', C: 'Kerusakan pada bilah tahap akhir', D: 'Kerusakan Pada Bantalan Belakang Turbin' },
+        answer: ['A']
+      },
+      {
+        id: 15,
+        module: 'pg',
+        question: 'Penggunaan bilah yang dipelintir dapat mengurangi ......',
+        options: { A: 'Kehilangan uap lembap', B: 'Kehilangan kebocoran', C: 'Kehilangan sektor', D: 'Kehilangan gesekan impeler' },
+        answer: ['C']
+      },
+      {
+        id: 16,
+        module: 'pg',
+        question: 'Manakah dari pernyataan berikut yang benar?',
+        options: {
+          A: 'Efisiensi internal relatif turbin uap multi-tahap dapat ditingkatkan dengan meningkatkan koefisien pemanasan ulang.',
+          B: 'Efisiensi internal relatif turbin uap tidak dapat ditingkatkan dengan meningkatkan koefisien pemanasan ulang.',
+          C: 'Meningkatkan koefisien pemanasan ulang dapat meningkatkan efisiensi internal, relatif, turbin uap multi-tahap, atau dapat menurunkannya',
+          D: 'Koefisien pemanasan ulang tidak berhubungan dengan efisiensi internal relatif.'
+        },
+        answer: ['B']
+      },
+      {
+        id: 17,
+        module: 'pg',
+        question: 'Ketika beban turbin meningkat, jika kondisi lain tetap tidak berubah, ......',
+        options: { A: 'Rasio pendinginan kondensor akan meningkat', B: 'Derajat vakum akan meningkat', C: 'Derajat vakum tetap tidak berubah', D: 'Derajat vakum akan menurun' },
+        answer: ['D']
+      },
+      {
+        id: 18,
+        module: 'pg',
+        question: 'Fungsi perangkat keselamatan darurat adalah ......',
+        options: { A: 'Untuk mencegah unit dari kecepatan berlebih dan menyebabkan kerusakan peralatan', B: 'Mencegah kerusakan pada tingkatan vakum unit', C: 'Mencegah vakum unit terganggu', D: 'Mencegah unit terbakar' },
+        answer: ['A']
+      },
+      {
+        id: 19,
+        module: 'pg',
+        question: 'Ketika turbin uap tiba-tiba melepaskan bebannya, cakram dorong akan memantul, langsung mengenai ......',
+        options: { A: 'Bantalan kerja', B: 'Bantalan non-kerja', C: 'Bantalan utama', D: 'Rumah Bantalan' },
+        answer: ['B']
+      },
+      {
+        id: 20,
+        module: 'pg',
+        question: 'Alasan fluktuasi tekanan dan arus keluaran pompa kondensat, vakum masukan yang tidak stabil, dan laju aliran kondensat yang berfluktuasi adalah ......',
+        options: { A: 'Gangguan daya pompa kondensat', B: 'Penguapan pompa kondensat', C: 'Kerusakan pompa kondensat', D: 'Penyumbatan Pipa Kondensat' },
+        answer: ['B']
+      },
+      {
+        id: 21,
+        module: 'pg',
+        question: 'Ketika rotor turbin digerakkan, vakum di kondensor harus mencapai ......',
+        options: { A: 'Nilai nominal', B: '60-70 kPa', C: '40-50 kPa', D: '20-30 kPa' },
+        answer: ['B']
+      },
+      {
+        id: 22,
+        module: 'pg',
+        question: 'Alasan mengapa unit turbin dapat bergetar ketika suhu uap utama naik adalah ......',
+        options: { A: 'Ekspansi komponen yang dipanaskan terhambat', B: 'Ekspansi komponen yang dipanaskan berlebihan', C: 'Peningkatan daya unit', D: 'Unit Mengalami Tekanan Berlebih' },
+        answer: ['A']
+      },
+      {
+        id: 23,
+        module: 'pg',
+        question: 'Setelah tekanan uap utama turbin menurun, jika beban nominal tetap tidak berubah, kapasitas kerja beberapa tahap terakhir bilah akan ......',
+        options: { A: 'Menurun', B: 'Kelebihan beban', C: 'Tetap tidak berubah', D: 'Naik Turun' },
+        answer: ['B']
+      },
+      {
+        id: 24,
+        module: 'pg',
+        question: 'Ketika turbin beroperasi di bawah tekanan variabel, dengan katup pengatur hampir terbuka penuh, kehilangan throttling katup pengatur pada beban rendah adalah ......',
+        options: { A: 'Sangat besar', B: 'Sangat kecil', C: 'Tetap tidak berubah', D: 'Sangat Tinggi' },
+        answer: ['B']
+      },
+      {
+        id: 25,
+        module: 'pg',
+        question: 'Fungsi dari Tangki oli turbin adalah ......',
+        options: { A: 'Penyimpanan oli', B: 'Pemisahan uap air', C: 'Penyimpanan oli dan pemisahan uap air', D: 'Penyimpanan oli dan pemisahan uap air, udara, pengotor, dan sedimen' },
+        answer: ['D']
+      },
+      {
+        id: 26,
+        module: 'pg',
+        question: 'Selama operasi normal turbin uap kondensasi, ketika laju aliran uap utama meningkat, dorongan aksialnya ......',
+        options: { A: 'Menurun', B: 'Meningkat', C: 'Tetap', D: 'Menurun terlebih dahulu kemudian meningkat' },
+        answer: ['B']
+      },
+      {
+        id: 27,
+        module: 'pg',
+        question: 'Zona pendinginan udara disediakan di kondensor untuk ......',
+        options: { A: 'Mendinginkan udara yang diekstraksi', B: 'Mencegah uap di kondensor agar tidak diekstraksi', C: 'Mendinginkan kembali dan mengembunkan campuran udara-uap yang diekstraksi', D: 'Mendinginkan uap dengan udara' },
+        answer: ['C']
+      },
+      {
+        id: 28,
+        module: 'pg',
+        question: 'Titik mati ekspansi silinder turbin uap umumnya berada di ......',
+        options: { A: 'Perpotongan garis tengah pin vertikal dan garis tengah pin horizontal', B: 'Perpotongan garis tengah pin longitudinal dan garis tengah pin horizontal', C: 'Perpotongan garis tengah pin vertikal dan garis tengah pin longitudinal', D: 'Perpotongan garis tengah pin longitudinal dan garis tengah pin miring' },
+        answer: ['B']
+      },
+      {
+        id: 29,
+        module: 'pg',
+        question: 'Jika konduktivitas kondensat ditemukan meningkat selama operasi turbin, hal itu harus dinilai sebagai ......',
+        options: { A: 'Tekanan kondensat rendah', B: 'Pendinginan berlebih kondensat', C: 'Kebocoran tabung tembaga kondensor', D: 'Kebocoran udara di sisi uap kondensor' },
+        answer: ['C']
+      },
+      {
+        id: 30,
+        module: 'pg',
+        question: 'Pembangkit listrik tenaga termal menggunakan ...... sebagai indikator penilaian nasional.',
+        options: { A: 'Efisiensi pembangkit secara keseluruhan', B: 'Tingkat konsumsi daya pembangkit', C: 'Tingkat konsumsi batubara pembangkit listrik', D: 'Tingkat konsumsi batubara pasokan listrik' },
+        answer: ['D']
+      },
+      {
+        id: 31,
+        module: 'pg',
+        question: 'Untuk turbin uap start panas, operasi roda gigi putar kontinu harus dilakukan tidak kurang dari ...... sebelum start-up.',
+        options: { A: '6 jam', B: '4 jam', C: '2 jam', D: '1 jam' },
+        answer: ['B']
+      },
+      {
+        id: 32,
+        module: 'pg',
+        question: 'Alasan utama perbedaan ekspansi negatif selama operasi turbin uap start panas adalah ......',
+        options: { A: 'Suhu uap terlalu tinggi selama start-up', B: 'Suhu uap utama terlalu rendah selama start-up', C: 'Waktu pemanasan terlalu lama', D: 'Waktu pemanasan terlalu singkat' },
+        answer: ['B']
+      },
+      {
+        id: 33,
+        module: 'pg',
+        question: 'Ketika dorongan aksial turbin uap kondensasi meningkat, bantalan dorongnya ......',
+        options: { A: 'Suhu bantalan permukaan kerja meningkat.', B: 'Suhu bantalan permukaan non-kerja meningkat.', C: 'Suhu bantalan permukaan kerja dan non-kerja keduanya meningkat.', D: 'Suhu bantalan permukaan kerja tetap tidak berubah' },
+        answer: ['A']
+      },
+      {
+        id: 34,
+        module: 'pg',
+        question: 'Selama operasi normal turbin uap dengan kecepatan nominal 3000 r/min, amplitudo getaran bantalan tidak boleh melebihi ......',
+        options: { A: '0,03 mm', B: '0,04 mm', C: '0,05 mm', D: '0,06 mm' },
+        answer: ['C']
+      },
+      {
+        id: 35,
+        module: 'pg',
+        question: 'Pemanas dapat diklasifikasikan menurut prinsip kerjanya sebagai ......',
+        options: { A: 'Pemanas permukaan, pemanas pencampur', B: 'Pemanas, deaerator', C: 'Pemanas tekanan tinggi, pemanas tekanan rendah', D: 'Pemanas tabung spiral, pemanas horizontal' },
+        answer: ['A']
+      },
+      {
+        id: 36,
+        module: 'pg',
+        question: 'Selama start-up panas turbin uap, suhu oli tidak boleh lebih rendah dari ......',
+        options: { A: '30 °C', B: '38 °C', C: '35 °C', D: '25 °C' },
+        answer: ['B']
+      },
+      {
+        id: 37,
+        module: 'pg',
+        question: 'Turbin uap harus dimatikan jika suhu uap utama turun sebesar ...... dalam waktu 10 menit.',
+        options: { A: '50 °C', B: '40 °C', C: '80 °C', D: '90 °C' },
+        answer: ['A']
+      },
+      {
+        id: 38,
+        module: 'pg',
+        question: 'Jika permukaan air naik selama pengoperasian pemanas bertekanan tinggi, tekanan diferensial akan ......',
+        options: { A: 'Tetap tidak berubah', B: 'Menurun', C: 'Meningkat', D: 'Tidak bergantung pada permukaan air' },
+        answer: ['C']
+      },
+      {
+        id: 39,
+        module: 'pg',
+        question: 'Ketika pompa air umpan berbalik arah, Anda harus ......',
+        options: { A: 'Menutup katup masuk', B: 'Menutup katup keluar dan menghidupkan pompa oli', C: 'Segera menutup pintu dan menghidupkan pompa', D: 'Menghidupkan pompa oli' },
+        answer: ['B']
+      },
+      {
+        id: 40,
+        module: 'pg',
+        question: 'Ketika arus pompa kondensat mencapai nol, tekanan kondensat turun, laju aliran mencapai nol, dan permukaan air kondensor naik, alasannya adalah ......',
+        options: { A: 'Kerusakan pompa kondensat', B: 'Penguapan pompa kondensat', C: 'Injeksi udara ke dalam pompa kondensat', D: 'Gangguan arus pompa kondensat' },
+        answer: ['D']
+      },
+      {
+        id: 41,
+        module: 'pg',
+        question: 'Selama proses penyalaan turbin, komponen turbin mungkin mengalami guncangan termal terbesar karena ......',
+        options: { A: 'Perpindahan panas konveksi;', B: 'Perpindahan panas kondensasi butiran;', C: 'Perpindahan panas kondensasi film;', D: 'Perpindahan panas radiatif.' },
+        answer: ['B']
+      },
+      {
+        id: 42,
+        module: 'pg',
+        question: 'Alasan mengapa suhu gas buang meningkat ketika beban turbin terlalu rendah adalah ......',
+        options: { A: 'Vakum terlalu tinggi;', B: 'Suhu uap masuk terlalu tinggi;', C: 'Tekanan masuk terlalu tinggi;', D: 'Laju aliran uap yang masuk ke turbin terlalu rendah, tidak cukup untuk menghilangkan panas yang dihasilkan oleh kehilangan gesekan blower.' },
+        answer: ['D']
+      },
+      {
+        id: 43,
+        module: 'pg',
+        question: 'Selama pengoperasian turbin dalam berbagai kondisi, bagian yang paling rentan menghasilkan tegangan termal yang signifikan meliputi ......',
+        options: { A: 'Tahap menengah rotor turbin;', B: 'Saluran keluar tahap pertama rotor tekanan tinggi dan area saluran masuk uap rotor tekanan menengah;', C: 'Segel uap di ujung rotor;', D: 'Saluran keluar silinder tekanan menengah.' },
+        answer: ['B']
+      },
+      {
+        id: 44,
+        module: 'pg',
+        question: 'Dalam berbagai kondisi pengoperasian, tegangan termal pemanas tekanan tinggi terutama terjadi di ......',
+        options: { A: 'Bundel tabung;', B: 'Cangkang;', C: 'Lembaran tabung;', D: 'Saluran masuk uap.' },
+        answer: ['C']
+      },
+      {
+        id: 45,
+        module: 'pg',
+        question: 'Ketika ekspansi turbin terhambat, ......',
+        options: { A: 'Amplitudo meningkat seiring dengan peningkatan kecepatan putaran;', B: 'Amplitudo tidak bergantung pada beban;', C: 'Amplitudo menurun seiring dengan peningkatan beban;', D: 'Amplitudo meningkat seiring dengan peningkatan beban' },
+        answer: ['D']
+      },
+      {
+        id: 46,
+        module: 'pg',
+        question: 'Peralatan, fasilitas, dan lokasi yang mudah terbakar, meledak, ......, berisik tinggi, dan berpotensi mencemari lingkungan harus dijauhkan dari area tempat orang berkumpul, asalkan memenuhi standar teknis yang relevan.',
+        options: { A: 'Bahan tidak berbahaya', B: 'Bahan berbahaya beracun', C: 'Debu', D: 'Air Produksi' },
+        answer: ['B']
+      },
+      {
+        id: 47,
+        module: 'pg',
+        question: 'Semua katup yang berada lebih dari 1,5 m di atas tanah atau platform dan memerlukan pengoperasian yang sering harus dilengkapi dengan ...... pengaman untuk pengoperasian yang mudah.',
+        options: { A: 'Tangga', B: 'Platform', C: 'A & B', D: 'Rambu Bahaya' },
+        answer: ['C']
+      },
+      {
+        id: 48,
+        module: 'pg',
+        question: 'Dilarang menggunakan pipa, pagar, atau perancah untuk ...... benda berat dan peralatan pengangkat.',
+        options: { A: 'Pengangkatan', B: 'Suspensi', C: 'Penopang', D: 'Menyimpan' },
+        answer: ['B']
+      },
+      {
+        id: 49,
+        module: 'pg',
+        question: 'Semua pipa, wadah, dan peralatan bersuhu tinggi lainnya harus memiliki ...... dan lapisan isolasi harus utuh.',
+        options: { A: 'Penutup pelindung', B: 'Tanda', C: 'Isolasi', D: 'Safety Line' },
+        answer: ['C']
+      },
+      {
+        id: 50,
+        module: 'pg',
+        question: 'Siapa pun yang memasuki ...... (kecuali kantor, ruang kontrol, ruang tugas, dan ruang tim pemeliharaan) harus mengenakan helm keselamatan.',
+        options: { A: 'Area pabrik', B: 'Lokasi produksi', C: 'Bengkel', D: 'Area Mess' },
+        answer: ['B']
+      },
+      {
+        id: 51,
+        module: 'pg',
+        question: 'Tujuan utama dari keselamatan kerja adalah ......',
+        options: { A: 'Mengurangi tingkat kecelakaan', B: 'Mengurangi beban pekerja', C: 'Menambah pendapatan pekerja', D: 'Menyeimbangkan beban pekerja' },
+        answer: ['A']
+      },
+      {
+        id: 52,
+        module: 'pg',
+        question: 'Dibawah ini adalah prinsip K3, kecuali?',
+        options: { A: 'Setiap pekerjaan bisa dilakukan dengan selamat', B: 'Kecelakaan pasti ada Penyebabnya', C: 'Penyebab kecelakaan harus di cegah/di tiadakan', D: 'Kecelakaan adalah takdir/Nasib' },
+        answer: ['D']
+      },
+      {
+        id: 53,
+        module: 'pg',
+        question: 'Berikut ini merupakan langkah yang dilakukan untuk pencegahan terhadap penyakit, kecuali ......',
+        options: { A: 'Pemeriksaan kesehatan karyawan', B: 'Pendidikan kesehatan', C: 'Penjelasan sebelum bekerja', D: 'Golongan fisik' },
+        answer: ['D']
+      },
+      {
+        id: 54,
+        module: 'pg',
+        question: 'Suatu peristiwa yang tidak disengaja seperti kejadian yang tidak diharapkan dan tidak terkontrol yang dapat menyebabkan kerusakan peralatan, material bahkan kecelakaan pada pekerja disebut:',
+        options: { A: 'Kerugian kerja', B: 'Kerusakan kerja', C: 'Fatal kerja', D: 'Kecelakaan kerja' },
+        answer: ['D']
+      },
+      {
+        id: 55,
+        module: 'pg',
+        question: 'Tujuan pemeriksaan kesehatan sebelum bekerja (awal) adalah:',
+        options: { A: 'Agar tenaga kerja yang diterima berada dalam kondisi kesehatan yang lebih baik', B: 'Tidak mempunyai penyakit menular yang akan menular tenaga kerja lainnya', C: 'Sebagai bahan acuan dasar dalam penentuan riwayat kesehatan selama bekerja', D: 'Semua jawaban benar' },
+        answer: ['D']
+      },
+      {
+        id: 56,
+        module: 'pg',
+        question: 'Pemeriksaan kesehatan tenaga kerja meliputi:',
+        options: { A: 'Pemeriksaan kesehatan awal dan berkala', B: 'Pemeriksaan kesehatan berkala dan berjangka', C: 'Pemeriksaan kesehatan awal, berkala dan khusus', D: 'Pemeriksaan kesehatan awal, berjangka dan khusus' },
+        answer: ['C']
+      },
+      {
+        id: 57,
+        module: 'pg',
+        question: 'Penyebab langsung (immediate cause) dari kecelakaan adalah:',
+        options: { A: 'Tindakan dan Kondisi yang tidak aman', B: 'Faktor individu.', C: 'Faktor pekerjaan', D: 'Faktor pekerjaan dan Faktor individu' },
+        answer: ['A']
+      },
+      {
+        id: 58,
+        module: 'pg',
+        question: 'Metode pemadaman kebakaran meliputi ......',
+        options: { A: 'Cooling, Smoothing, Breaking Chain Reaction And Starvation', B: 'Cooling, Smothering and Breaking Chain Reaction', C: 'Cooling, Smothering, Starvation, and Breaking Chain Reaction', D: 'Breaking News Reaction, Cooling, Starvation and Smothering' },
+        answer: ['C']
+      },
+      {
+        id: 59,
+        module: 'pg',
+        question: 'Dibawah ini adalah alasan-alasan kenapa perusahaan harus mengelola safety (keselamatan kerja) ditempat kerja, yaitu:',
+        options: { A: 'Untuk mencegah cedera pada pekerja', B: 'Untuk meningkatkan keuntungan dan menjaga reputasi perusahaan', C: 'Untuk memenuhi peraturan perundangan yang berlaku', D: 'Semua jawaban benar' },
+        answer: ['D']
+      },
+      {
+        id: 60,
+        module: 'pg',
+        question: 'Dibawah ini yang termasuk Kategori bahaya adalah:',
+        options: { A: 'Bahaya Ergonomi (stress fisik, Stress Kejiwaan)', B: 'Bahaya Mekanis, Bahaya Kimia, Bahaya Biologi', C: 'Bahaya Psikososial, Bahaya Tingkah Laku, Bahaya Kelistrikan', D: 'Semua jawaban benar' },
+        answer: ['D']
+      },
+      {
+        id: 61,
+        module: 'pg',
+        question: 'Apa kepanjangan dari K3?',
+        options: { A: 'Keselamatan dan Keamanan Kerja', B: 'Keselamatan Kesehatan kerja', C: 'Keselamatan dan Kesehatan kerja', D: 'Kesehatan Keamanan bekerja' },
+        answer: ['C']
+      },
+      {
+        id: 62,
+        module: 'pg',
+        question: 'Suatu kondisi dimana atau kapan munculnya sumber bahaya telah dapat dikendalikan ke tingkat yang memadai, ini adalah lawan dari bahaya (danger) merupakan pengertian dari ......',
+        options: { A: 'Keamanan', B: 'Alat pelindung diri', C: 'Kesehatan', D: 'Kepedulian' },
+        answer: ['A']
+      },
+      {
+        id: 63,
+        module: 'pg',
+        question: 'Warna merah dalam simbol keselamatan kerja memiliki makna ......',
+        options: { A: 'Memberi perintah wajib untuk ditaati', B: 'Memberi peringatan dan informasi waspada', C: 'Menunjukkan perintah larangan, berhenti', D: 'Memiliki arti dalam keadaan aman, dapat melintas' },
+        answer: ['C']
+      },
+      {
+        id: 64,
+        module: 'pg',
+        question: 'Berikut adalah Hak Perusahaan, kecuali ......',
+        options: { A: 'Memberikan Perintah Kerja', B: 'Memerintahkan Kerja Lembur', C: 'Mutasi dan demosi', D: 'Menyampaikan Keluh Kesah Dan Saran kepada karyawan' },
+        answer: ['D']
+      },
+      {
+        id: 65,
+        module: 'pg',
+        question: 'Pelanggaran yang termasuk tingkat pelanggaran Surat Peringatan Pertama dan Terakhir (SPPT) adalah ......',
+        options: { A: 'Mangkir 2 hari', B: 'Mengemudikan unit/alat milik perusahaan tanpa SIM dan SIMPER', C: 'Tidur selama jam kerja', D: 'Mangkir 5 hari berturut-turut' },
+        answer: ['D']
+      },
+      {
+        id: 66,
+        module: 'pg',
+        question: 'Peraturan Perusahaan adalah peraturan tertulis yang dibuat oleh Perusahaan yang memuat pedoman diantaranya tentang ......',
+        options: { A: 'Hak dan kewajiban Perusahaan dan Karyawan', B: 'Perselisihan hubungan industrial', C: 'Menciptakan lapangan kerja', D: 'Hak dan kewajiban Pemerintah' },
+        answer: ['A']
+      },
+      {
+        id: 67,
+        module: 'pg',
+        question: 'Sebelum mogok kerja dilakukan, pemberitahuan dilakukan selambat-lambatnya berapa hari?',
+        options: { A: '4 hari', B: '5 hari', C: '6 hari', D: '7 hari' },
+        answer: ['D']
+      },
+      {
+        id: 68,
+        module: 'pg',
+        question: 'Pemutusan Hubungan Kerja atau PHK merupakan salah satu sanksi yang diberikan kepada karyawan dari akibat perbuatannya, kecuali ......',
+        options: { A: 'Menolak mutasi tanpa alasan yang dapat diterima', B: 'Mangkir selama 5 hari berturut-turut', C: 'Memberikan keterangan palsu atau dipalsukan yang merugikan perusahaan', D: 'Memalsukan surat keterangan sakit' },
+        answer: ['A']
+      },
+
+      // BAGIAN II: PILIHAN GANDA - JAWABAN LEBIH DARI SATU (69 - 113)
+      {
+        id: 69,
+        module: 'multi',
+        question: 'Manakah dari berikut ini yang merupakan alasan yang benar untuk tingkat oksigen terlarut yang tidak memenuhi standar dalam air umpan deaerator?',
+        options: {
+          A: 'Suhu kondensat terlalu rendah;',
+          B: 'Ekstraksi uap tidak mencukupi;',
+          C: 'Kandungan oksigen tinggi dalam air pengisi;',
+          D: 'Pembukaan katup buang deaerator yang berlebihan.'
+        },
+        answer: ['A', 'B', 'C']
+      },
+      {
+        id: 70,
+        module: 'multi',
+        question: 'Fungsi selubung dan batang pengikat pada bilah yang bergerak adalah ......',
+        options: {
+          A: 'Untuk menghubungkan bilah menjadi kelompok;',
+          B: 'Untuk meningkatkan kekakuan bilah;',
+          C: 'Untuk menyesuaikan getaran alami dan frekuensi bilah serta memperbaiki kondisi getaran;',
+          D: 'Untuk mencegah kebocoran uap.'
+        },
+        answer: ['A', 'B', 'C']
+      },
+      {
+        id: 71,
+        module: 'multi',
+        question: 'Setelah unit mati dan berhenti, alasan untuk mempertahankan vakum dan kecepatan nol secara bersamaan meliputi ......',
+        options: {
+          A: 'Untuk mempermudah perbandingan dengan kurva meluncur sebelumnya;',
+          B: 'Untuk mempersingkat waktu untuk melampaui kecepatan kritis;',
+          C: 'Untuk mengontrol suhu uap buang;',
+          D: 'Untuk mengurangi perbedaan suhu antara silinder atas dan bawah.'
+        },
+        answer: ['A', 'B', 'C', 'D']
+      },
+      {
+        id: 72,
+        module: 'multi',
+        question: 'Apa alasan kenaikan permukaan air pemanas tekanan rendah?',
+        options: {
+          A: 'Peningkatan laju aliran kondensat;',
+          B: 'Peningkatan beban;',
+          C: 'Kebocoran pipa tembaga;',
+          D: 'Kerusakan drainase.'
+        },
+        answer: ['A', 'B', 'C', 'D']
+      },
+      {
+        id: 73,
+        module: 'multi',
+        question: 'Bahaya penurunan suhu uap utama secara tiba-tiba selama pengoperasian unit meliputi ......',
+        options: {
+          A: 'Menyebabkan tegangan tarik di dalam bagian logam;',
+          B: 'Meningkatkan nilai negatif ekspansi diferensial;',
+          C: 'Menyebabkan kerusakan pada peralatan akibat gesekan dinamis dan statis;',
+          D: 'Meningkatkan dorongan aksial.'
+        },
+        answer: ['A', 'B', 'C', 'D']
+      },
+      {
+        id: 74,
+        module: 'multi',
+        question: 'Langkah-langkah untuk mencegah kerusakan akibat kecepatan berlebih turbin meliputi ......',
+        options: {
+          A: 'Secara teratur melakukan uji operasi pada katup uap utama, katup pengatur, dan katup satu arah ekstraksi, dan setiap uji harus memenuhi syarat;',
+          B: 'Semua perlindungan kecepatan berlebih harus diaktifkan secara normal. Jika perlindungan gagal beroperasi dengan benar, unit tidak boleh dioperasikan;',
+          C: 'Sebelum memulai atau menghentikan unit, katup satu arah ekstraksi harus diuji untuk memastikan pengoperasian yang andal dan penutupan yang rapat;',
+          D: 'Perkuat pemeriksaan kualitas oli, dan segera hubungi bagian perawatan untuk penyaringan oli jika ditemukan kualitas oli yang tidak normal.'
+        },
+        answer: ['A', 'B', 'C', 'D']
+      },
+      {
+        id: 75,
+        module: 'multi',
+        question: 'Alasan penurunan abnormal pada level air deaerator adalah ......',
+        options: {
+          A: 'Penguapan pompa kondensat;',
+          B: 'Terbukanya katup listrik pembuangan darurat deaerator secara tidak sengaja;',
+          C: 'Pompa air umpan mati;',
+          D: 'Katup pengatur pasokan air kondensat macet.'
+        },
+        answer: ['A', 'B', 'D']
+      },
+      {
+        id: 76,
+        module: 'multi',
+        question: 'Fungsi kondensor meliputi ......',
+        options: {
+          A: 'Deoksigenasi vakum;',
+          B: 'Pendinginan gas buang turbin;',
+          C: 'Menopang silinder tekanan rendah;',
+          D: 'Memulihkan fluida kerja.'
+        },
+        answer: ['A', 'B', 'D']
+      },
+      {
+        id: 77,
+        module: 'multi',
+        question: 'Manakah dari deskripsi berikut yang benar?',
+        options: {
+          A: 'Uap tidak boleh disuplai ke segel poros sebelum roda gigi putar diaktifkan;',
+          B: 'Uji kecepatan berlebih harus dilakukan segera setelah uji injeksi oli;',
+          C: 'Pengoperasian jangka panjang di bawah 30% dari beban nominal harus dihindari;',
+          D: 'Unit diizinkan beroperasi dalam waktu lama dengan satu sisi katup uap utama terbuka dan sisi lainnya tertutup.'
+        },
+        answer: ['A', 'C']
+      },
+      {
+        id: 78,
+        module: 'multi',
+        question: 'Fungsi fluida kerja dalam pompa vakum cincin cair adalah ......',
+        options: {
+          A: 'Untuk mentransfer energi;',
+          B: 'Untuk melumasi;',
+          C: 'Untuk menyegel ruang kerja;',
+          D: 'Untuk mendinginkan gas.'
+        },
+        answer: ['A', 'C', 'D']
+      },
+      {
+        id: 79,
+        module: 'multi',
+        question: 'Dilarang menyimpan bahan yang mudah terbakar di tempat kerja, seperti:',
+        options: {
+          A: 'Bensin',
+          B: 'Semen',
+          C: 'Alkohol',
+          D: 'Minyak tanah'
+        },
+        answer: ['A', 'C', 'D']
+      },
+      {
+        id: 80,
+        module: 'multi',
+        question: 'Mengenai operasi di ruang tertutup, manakah pernyataan berikut yang benar?',
+        options: {
+          A: 'Sebelum memasuki ruang tertutup, ventilasi harus dipastikan untuk menjamin kandungan oksigen berada dalam batas yang dapat diterima.',
+          B: 'Seseorang yang ditunjuk harus berada di luar ruang tertutup untuk memantaunya, dan pemantau tidak boleh pergi tanpa izin.',
+          C: 'Personil yang memasuki ruang tertutup harus mengenakan peralatan pelindung diri yang diperlukan.',
+          D: 'Api terbuka dapat digunakan di ruang tertutup, tetapi tindakan pencegahan kebakaran harus dilakukan.'
+        },
+        answer: ['A', 'B', 'C']
+      },
+      {
+        id: 81,
+        module: 'multi',
+        question: 'Di tempat kerja termal dan mekanis, peralatan berikut mana yang memerlukan inspeksi keselamatan secara berkala?',
+        options: {
+          A: 'Derek',
+          B: 'Pipa bertekanan',
+          C: 'Lift',
+          D: 'Peralatan listrik genggam'
+        },
+        answer: ['A', 'B', 'C', 'D']
+      },
+      {
+        id: 82,
+        module: 'multi',
+        question: 'Mengenai bekerja di ketinggian, manakah pernyataan berikut yang benar?',
+        options: {
+          A: 'Pekerjaan di ketinggian harus dilengkapi dengan pagar pengaman yang berkualitas dan kokoh untuk mencegah pekerja jatuh.',
+          B: 'Saat bekerja di ketinggian, alat-alat yang lebih besar harus diamankan dengan tali pengaman untuk mencegahnya jatuh dan melukai orang',
+          C: 'Pekerjaan di luar ruangan di ketinggian harus dihentikan jika terjadi angin kencang level enam atau lebih tinggi atau cuaca buruk.',
+          D: 'Zona isolasi harus dibuat di bawah lokasi kerja di ketinggian, dengan tanda peringatan yang jelas.'
+        },
+        answer: ['A', 'B', 'C', 'D']
+      },
+      {
+        id: 83,
+        module: 'multi',
+        question: 'Mengenai persyaratan pakaian pekerja, manakah pernyataan berikut yang benar?',
+        options: {
+          A: 'Pakaian kerja pekerja tidak boleh memiliki bagian yang dapat tersangkut pada mesin berputar.',
+          B: 'Saat bekerja dengan benda bersuhu tinggi, sarung tangan dan pakaian kerja pelindung khusus harus dikenakan.',
+          C: 'Pakaian kerja dari bahan yang berkualitas harus dikenakan saat memasuki lokasi produksi, dan pakaian serta manset harus dikancingkan.',
+          D: 'Pekerja wanita dilarang mengenakan rok dan sepatu hak tinggi, dan kepang serta rambut panjang harus dimasukkan ke dalam topi kerja.'
+        },
+        answer: ['A', 'B', 'C', 'D']
+      },
+      {
+        id: 84,
+        module: 'multi',
+        question: 'Karyawan yang melakukan salah satu tindakan berikut akan dikenakan penalti kinerja sebesar RMB 1500:',
+        options: {
+          A: 'Menggunakan peralatan perusahaan untuk membuat atau memperbaiki barang pribadi.',
+          B: 'Membuat masalah atau provokasi saat mabuk tetapi tanpa menyebabkan dampak/kerugian serius.',
+          C: 'Tidur saat bertugas (tanpa menyebabkan kerugian) atau tidur di ruang sholat',
+          D: 'Tidak mematuhi pengaturan kerja yang wajar, atau berdebat dengan atau menghina pimpinan.'
+        },
+        answer: ['A', 'B', 'C', 'D']
+      },
+      {
+        id: 85,
+        module: 'multi',
+        question: 'Karyawan yang melakukan salah satu tindakan berikut dapat diberikan penghargaan prestasi utama:',
+        options: {
+          A: 'Mereka yang, dalam hal terjadi kecelakaan, dengan berani menghadapi bahaya untuk melindungi properti perusahaan atau keselamatan karyawan dan meminimalkan kerugian perusahaan',
+          B: 'Mereka yang mencegah kerusakan besar atau masalah potensial dan menyelesaikan perbaikan darurat lebih cepat dari jadwal, sehingga menghasilkan peningkatan kapasitas produksi yang signifikan dan prestasi yang luar biasa.',
+          C: 'Mereka yang, tanpa ragu-ragu, melawan kesalahan dan memberikan kontribusi signifikan untuk menjaga produksi dan ketertiban kerja yang normal.',
+          D: 'Individu yang telah menunjukkan kinerja luar biasa dalam menjaga aset dan kepentingan perusahaan serta mencegah kerugian yang signifikan.'
+        },
+        answer: ['A', 'B', 'C', 'D']
+      },
+      {
+        id: 86,
+        module: 'multi',
+        question: 'Syarat sebelum melakukan "Pemanasan Awal/Warming" turbin sesuai prosedur adalah ......',
+        options: {
+          A: 'Tekanan oli pelumas > 0.15 MPa',
+          B: 'Vacuum kondensor > -85 kPa',
+          C: 'Suhu metal turbin < 150°C',
+          D: 'Semua valve drain turbin & pipa uap dalam keadaan terbuka',
+          E: 'Turning Gear sudah running > 4 jam'
+        },
+        answer: ['A', 'B', 'D', 'E']
+      },
+      {
+        id: 87,
+        module: 'multi',
+        question: 'Mereka yang menyembunyikan atau melaporkan kecelakaan secara palsu atau gagal bekerja sama dengan investigasi kecelakaan akan diberi peringatan dan dapat menerima tambahan 1000-3000 yuan dalam evaluasi kinerja. Untuk pelanggaran serius atau tindakan yang sangat buruk dapat dikenakan sanksi ......',
+        options: {
+          A: 'Penurunan pangkat',
+          B: 'Penurunan jabatan',
+          C: 'Pemutusan hubungan kerja',
+          D: 'Naik Jabatan'
+        },
+        answer: ['A', 'B', 'C']
+      },
+      {
+        id: 88,
+        module: 'multi',
+        question: 'Kondisi yang menyebabkan TURBIN TRIP di PLTU meliputi ......',
+        options: {
+          A: 'Tekanan oli pelumas < 0.08 MPa',
+          B: 'Overspeed > 3300 rpm',
+          C: 'Vibrasi aksial > 0.6 mm',
+          D: 'Level LO Tank < 40%',
+          E: 'Suhu bearing > 80°C'
+        },
+        answer: ['A', 'B', 'C', 'D', 'E']
+      },
+      {
+        id: 89,
+        module: 'multi',
+        question: 'Turbin uap dilarang untuk distart atau dioperasikan dalam keadaan berikut:',
+        options: {
+          A: 'Setiap perangkat atau sistem perlindungan keselamatan tidak berfungsi',
+          B: 'Perbedaan suhu antara dinding bagian dalam setengah atas dan bawah silinder depan lebih besar dari 50 °C',
+          C: 'Isolasi unit tidak sempurna',
+          D: 'Tekanan oli pelumas berada di kisaran 0.08 MPa - 0.15 MPa',
+          E: 'Turning Gear sudah running > 4 jam'
+        },
+        answer: ['A', 'B', 'D', 'E']
+      },
+      {
+        id: 90,
+        module: 'multi',
+        question: 'Parameter yang harus dimonitor saat "Start Turbin" meliputi ......',
+        options: {
+          A: 'Kenaikan RPM tidak boleh > 300 rpm/menit saat 600-1500 rpm',
+          B: 'Vibrasi bearing tidak boleh > 0.08 mm',
+          C: 'Perbedaan suhu uap dan metal < 50 °C',
+          D: 'Tekanan oli kontrol 2.0 - 2.3 MPa',
+          E: 'Expansi diferensial rotor - casing dalam batas normal'
+        },
+        answer: ['A', 'B', 'C', 'D', 'E']
+      },
+      {
+        id: 91,
+        module: 'multi',
+        question: 'Apa saja Prinsip Start-up turbin Keadaan Panas?',
+        options: {
+          A: 'Kelengkungan rotor tidak melebihi 0,06 mm',
+          B: 'Perbedaan suhu logam silinder atas dan bawah < 50 °C;',
+          C: 'Waktu pemutar poros tidak kurang dari 4 jam',
+          D: 'Tekanan oli kontrol 2.0 - 2.3 MPa',
+          E: 'Pantau secara ketat perubahan perbedaan ekspansi'
+        },
+        answer: ['A', 'B', 'C', 'E']
+      },
+      {
+        id: 92,
+        module: 'multi',
+        question: 'Hal-hal yang harus dilakukan pada saat Operasi Penghentian Darurat Pompa Sirkulasi:',
+        options: {
+          A: 'Segera nyalakan pompa sirkulasi cadangan, hentikan pompa sirkulasi yang rusak.',
+          B: 'Selesaikan operasi lainnya, laporkan kepada pengawas shift',
+          C: 'Buka semua valve bypass',
+          D: 'Catat fenomena gangguan dan proses penanganan',
+          E: 'Matikan AC LO Pump 30 menit setelah rotor berhenti'
+        },
+        answer: ['A', 'B', 'D']
+      },
+      {
+        id: 93,
+        module: 'multi',
+        question: 'Fungsi sistem pelumas LO System di turbin meliputi ......',
+        options: {
+          A: 'Melumasi bearing turbin dan generator',
+          B: 'Mendinginkan bearing',
+          C: 'Sebagai media kerja sistem kontrol EH',
+          D: 'Sebagai seal uap di gland',
+          E: 'Mendinginkan generator'
+        },
+        answer: ['A', 'B', 'C']
+      },
+      {
+        id: 94,
+        module: 'multi',
+        question: 'Pernyataan yang BENAR tentang Jacking Oil Pump di prosedur adalah ......',
+        options: {
+          A: 'Tekanan kerja 12-16 MPa',
+          B: 'Setelah turbin uap mulai berputar dan kecepatan melebihi 200 r/menit, Pompa minyak pengangkat poros dapat dimatikan.',
+          C: 'Digunakan saat start dan stop turbin',
+          D: 'Daya motor 17 Kw',
+          E: 'Tujuannya membentuk lapisan oli untuk mengangkat shaft'
+        },
+        answer: ['A', 'B', 'C', 'E']
+      },
+      {
+        id: 95,
+        module: 'multi',
+        question: 'Hal-hal yang harus diperhatikan saat start-up turbin dalam keadaan dingin:',
+        options: {
+          A: 'Periksa sistem minyak',
+          B: 'Periksa sistem uap-air',
+          C: 'Periksa sistem pengaturan dan pengaman',
+          D: 'Periksa semua instrumen, sensor, pemancar, perangkat sinyal pengaman',
+          E: 'Jaga tekanan oli kontrol 2.0 MPa'
+        },
+        answer: ['A', 'B', 'C', 'D']
+      },
+      {
+        id: 96,
+        module: 'multi',
+        question: 'Kondisi berikut harus dipenuhi untuk mengizinkan menyalakan perangkat pemutar poros:',
+        options: {
+          A: 'Rotor turbin uap benar-benar diam, yaitu kecepatan turbin uap nol',
+          B: 'Thrust Bearing Wear > 1.0 mm',
+          C: 'Differential Expansion terlalu besar',
+          D: 'Tekanan oli kontrol < 1.5 MPa',
+          E: 'Temperatur oli pelumas > 60 °C'
+        },
+        answer: ['A', 'B', 'C', 'D']
+      },
+      {
+        id: 97,
+        module: 'multi',
+        question: 'Setelah turbin trip, prosedur yang benar adalah:',
+        options: {
+          A: 'DC LO Pump akan auto start jika tekanan oli < 0.10 MPa',
+          B: 'Mengaktifkan Pompa oli DC',
+          C: 'Tekanan minyak pelumas lebih besar dari 0,13 MPa',
+          D: 'Pompa minyak pengangkat poros dinyalakan dan beroperasi normal, dan pastikan rotor telah terangkat',
+          E: 'Pastikan pasokan minyak normal ke setiap bantalan'
+        },
+        answer: ['A', 'C', 'D', 'E']
+      },
+      {
+        id: 98,
+        module: 'multi',
+        question: 'Parameter normal operasi sistem oli pelumas meliputi ......',
+        options: {
+          A: 'Tekanan oli pelumas: 0.15 - 0.20 MPa',
+          B: 'Suhu oli masuk bearing: 40 °C - 45 °C',
+          C: 'Suhu oli keluar bearing: < 65 °C',
+          D: 'Level LO Tank: 60% - 80%',
+          E: 'Jenis oli: ISO VG 68'
+        },
+        answer: ['A', 'B', 'C', 'D']
+      },
+      {
+        id: 99,
+        module: 'multi',
+        question: 'Pada saat apa saja uji Kecepatan Lebih (Overspeed Test) dilakukan?',
+        options: {
+          A: 'Setelah perbaikan besar unit.',
+          B: 'Start-up lagi setelah unit berhenti selama sebulan',
+          C: 'Phase sequence sama',
+          D: 'Setelah turbin uap beroperasi selama 2000 jam',
+          E: 'Beban turbin sudah 30 MW'
+        },
+        answer: ['A', 'B', 'D']
+      },
+      {
+        id: 100,
+        module: 'multi',
+        question: 'Alasan dilakukannya "Turning Gear" 4-8 jam setelah shutdown adalah ......',
+        options: {
+          A: 'Mencegah shaft bengkok karena pendinginan tidak merata',
+          B: 'Mendinginkan bearing',
+          C: 'Membuang kondensat di dalam turbin',
+          D: 'Menjaga sirkulasi oli pelumas',
+          E: 'Mengecek kondisi bearing'
+        },
+        answer: ['A', 'B', 'D']
+      },
+      {
+        id: 101,
+        module: 'multi',
+        question: 'Apa saja Penyebab Penurunan Vakum pada kondensor?',
+        options: {
+          A: 'Pasokan air sirkulasi terputus atau tidak mencukupi, kualitas air memburuk, suhu air tinggi.',
+          B: 'Ejector uap tidak berfungsi normal',
+          C: 'Beban meningkat atau parameter uap menurun',
+          D: 'Kondensor kelebihan air atau pompa kondensat rusak',
+          E: 'Katup vakum ejektor tahap 1 terbuka'
+        },
+        answer: ['A', 'B', 'C', 'D']
+      },
+      {
+        id: 102,
+        module: 'multi',
+        question: 'APAR yang disediakan di suatu lokasi hanya efektif untuk memadamkan benda yang baru terbakar karena ......',
+        options: {
+          A: 'Jumlah APAR terbatas',
+          B: 'Mampu memadamkan kebakaran',
+          C: 'Jangka semprot yang lama',
+          D: 'Jarak semprot yang terbatas'
+        },
+        answer: ['A', 'D']
+      },
+      {
+        id: 103,
+        module: 'multi',
+        question: 'Contoh pemadaman api dengan cara Starvation adalah:',
+        options: {
+          A: 'Menutup drum yang terbakar',
+          B: 'Memadamkan api dengan air',
+          C: 'Menghentikan supply bahan bakar',
+          D: 'Memutuskan aliran bahan bakar yang menuju tempat kebakaran'
+        },
+        answer: ['C', 'D']
+      },
+      {
+        id: 104,
+        module: 'multi',
+        question: 'Contoh dibawah ini yang termasuk kondisi tidak aman adalah, kecuali:',
+        options: {
+          A: 'Perkakas atau peralatan rusak',
+          B: 'Mengoperasikan kendaraan dengan ugal-ugalan',
+          C: 'Bersenda gurau sambil bekerja',
+          D: 'Tempat kerja Penuh Ceceran Oli'
+        },
+        answer: ['B', 'C']
+      },
+      {
+        id: 105,
+        module: 'multi',
+        question: 'Syarat-syarat helm untuk alat pelindung diri, yaitu ......',
+        options: {
+          A: 'Tahan benturan',
+          B: 'Meredam kejutan',
+          C: 'Tidak mudah terbakar',
+          D: 'Mudah disesuaikan',
+          E: 'Anti air'
+        },
+        answer: ['A', 'B', 'C', 'D']
+      },
+      {
+        id: 106,
+        module: 'multi',
+        question: 'Berikut yang bertanggung jawab terhadap K3 di tempat kerja yaitu ......',
+        options: {
+          A: 'Manajemen',
+          B: 'Pengawas',
+          C: 'Petugas K3',
+          D: 'Investor',
+          E: 'Masyarakat sekitar'
+        },
+        answer: ['A', 'B', 'C']
+      },
+      {
+        id: 107,
+        module: 'multi',
+        question: 'Berikut manakah yang merupakan prinsip K3?',
+        options: {
+          A: 'Langkah keselamatan seadanya',
+          B: 'Setiap pekerjaan bisa dilakukan dengan selamat',
+          C: 'Kecelakaan pasti ada penyebabnya',
+          D: 'Penyebab kecelakaan harus di cegah/di tiadakan',
+          E: 'Kecelakaan adalah takdir'
+        },
+        answer: ['B', 'C', 'D']
+      },
+      {
+        id: 108,
+        module: 'multi',
+        question: 'Cidera yang umum terjadi pada konstruksi bangunan yaitu ......',
+        options: {
+          A: 'Cidera akibat sengatan listrik',
+          B: 'Cidera akibat kebisingan',
+          C: 'Cidera akibat jatuh dari ketinggian',
+          D: 'Cidera akibat mekanisme peralatan',
+          E: 'Cidera akibat hantaman benda'
+        },
+        answer: ['A', 'C', 'D', 'E']
+      },
+      {
+        id: 109,
+        module: 'multi',
+        question: 'Berikut merupakan kewajiban dari Perusahaan yang diatur dalam aturan Perusahaan:',
+        options: {
+          A: 'Perusahaan wajib membayarkan utang karyawan',
+          B: 'Perusahaan wajib untuk membagikan dan menjelaskan Perjanjian Kerja Bersama/Peraturan Perusahaan ini kepada Karyawan',
+          C: 'Perusahaan wajib menyelenggarakan sistem manajemen kerja dan membayar upah sesuai yang diperjanjikan kepada Karyawan',
+          D: 'Perusahaan wajib menyesuaikan sistem manajemen kinerja, struktur dan skala upah apabila terdapat perubahan upah pada setiap tahunnya',
+          E: 'Perusahaan wajib memberikan seragam kerja yang layak kepada Karyawan'
+        },
+        answer: ['B', 'C', 'D', 'E']
+      },
+      {
+        id: 110,
+        module: 'multi',
+        question: 'Berikut hal-hal yang perlu dilaksanakan ketika masuk bekerja:',
+        options: {
+          A: 'Karyawan wajib menggunakan alat pelindung diri selama bekerja',
+          B: 'Karyawan wajib memakai id card',
+          C: 'Karyawan wajib absen manual dan absen sidik jari/wajah',
+          D: 'Karyawan wajib datang tepat waktu di lokasi kerja',
+          E: 'Karyawan wajib meminjamkan APD rekan kerja'
+        },
+        answer: ['A', 'B', 'C', 'D']
+      },
+      {
+        id: 111,
+        module: 'multi',
+        question: 'Berikut merupakan pelanggaran yang dapat diberikan Surat Peringatan 1?',
+        options: {
+          A: 'Tidak menaati penyesuaian jam kerja yang ditentukan oleh perusahaan',
+          B: 'Terlambat tanpa izin dari atasan langsung 1 (satu) sampai dengan 5 (lima) menit sebanyak 2 (dua) kali dalam satu bulan kalender',
+          C: 'Mangkir kerja 1 (satu) hari',
+          D: 'Mangkir kerja 3 (tiga) hari'
+        },
+        answer: ['B', 'C']
+      },
+      {
+        id: 112,
+        module: 'multi',
+        question: 'Berikut merupakan pelanggaran yang dapat diberikan Surat Peringatan Pertama dan Terakhir (SPPT)?',
+        options: {
+          A: 'Mangkir kerja 3 (tiga) hari',
+          B: 'Mangkir kerja 4 (empat) hari',
+          C: 'Mangkir kerja 1 (satu) hari',
+          D: 'Mangkir kerja 2 (dua) hari'
+        },
+        answer: ['A', 'B']
+      },
+      {
+        id: 113,
+        module: 'multi',
+        question: 'Berikut merupakan pelanggaran yang dapat mengakibatkan Pemutusan Hubungan Kerja (PHK):',
+        options: {
+          A: 'Pengulangan pelanggaran Surat Peringatan 1',
+          B: 'Mengemudi unit tanpa SIMPER',
+          C: 'Tidak cakap dalam menjalankan pekerjaan yang menjadi tugas dan tanggungjawabnya',
+          D: 'Melakukan perbuatan penganiayaan terhadap rekan kerja atau atasan'
+        },
+        answer: ['A', 'D']
+      },
+
+      // BAGIAN III: BENAR / SALAH (114 - 150)
+      {
+        id: 114,
+        module: 'tf',
+        question: 'Jika laju aliran uap tetap konstan, diameter katup yang lebih besar akan mengurangi kerugian akibat penyempitan.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['B']
+      },
+      {
+        id: 115,
+        module: 'tf',
+        question: 'Ketebalan minimum lapisan oli bantalan meningkat seiring dengan peningkatan kecepatan turbin.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['B']
+      },
+      {
+        id: 116,
+        module: 'tf',
+        question: 'Saat menghidupkan pompa air umpan, jika tekanan air di header keluaran pompa air umpan terlalu rendah atau tidak ada tekanan, katup air keluaran harus ditutup rapat.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['B']
+      },
+      {
+        id: 117,
+        module: 'tf',
+        question: 'Fungsi utama katup uap utama turbin adalah untuk dengan cepat memutus sumber uap turbin dalam situasi darurat.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['B']
+      },
+      {
+        id: 118,
+        module: 'tf',
+        question: 'Osilasi lapisan oli hanya mungkin terjadi ketika kecepatan kritis rotor berada di bawah 1/2 dari kecepatan operasinya.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['B']
+      },
+      {
+        id: 119,
+        module: 'tf',
+        question: 'Selama start dingin dan peningkatan beban turbin, ekspansi relatif umumnya meningkat menuju nilai negatif.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['S']
+      },
+      {
+        id: 120,
+        module: 'tf',
+        question: 'Ketika suhu oli pelumas naik, viskositasnya menurun.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['B']
+      },
+      {
+        id: 121,
+        module: 'tf',
+        question: 'Kecepatan turbin meningkat setelah beban nominal dikurangi, tetapi tidak mencapai kecepatan di mana alarm darurat aktif; ini dianggap sebagai uji pengurangan beban yang memenuhi syarat.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['B']
+      },
+      {
+        id: 122,
+        module: 'tf',
+        question: 'Selama pengujian kecepatan berlebih turbin, untuk mencegah kecelakaan water hammer, perlu untuk memperkuat pemantauan tekanan dan suhu uap utama.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['B']
+      },
+      {
+        id: 123,
+        module: 'tf',
+        question: 'Sebelum peralatan putar turbin dioperasikan untuk uji coba, saat memutar rotor secara manual untuk inspeksi, seharusnya tidak ada fenomena abnormal seperti gesekan atau kemacetan di dalam peralatan.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['B']
+      },
+      {
+        id: 124,
+        module: 'tf',
+        question: 'Patuhi prosedur operasi dengan ketat, dan jangan memberikan perintah atau melakukan operasi yang melanggar peraturan. Karyawan berhak menolak instruksi apa pun untuk melakukan operasi yang melanggar peraturan dan bertanggung jawab untuk menghentikan orang lain dari melakukan hal tersebut.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['B']
+      },
+      {
+        id: 125,
+        module: 'tf',
+        question: 'Pemimpin di semua tingkatan tidak boleh mengeluarkan perintah yang melanggar peraturan keselamatan.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['B']
+      },
+      {
+        id: 126,
+        module: 'tf',
+        question: 'Produksi listrik harus mematuhi prinsip "keselamatan pertama, pencegahan utama."',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['S']
+      },
+      {
+        id: 127,
+        module: 'tf',
+        question: 'Anggota staf dapat melaksanakan perintah yang melanggar peraturan keselamatan dalam situasi darurat.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['S']
+      },
+      {
+        id: 128,
+        module: 'tf',
+        question: 'Saat memasuki kontainer atau tangki untuk inspeksi, pembersihan, dan pemeliharaan, ventilasi harus diperkuat agar oksigen dapat disuplai.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['S']
+      },
+      {
+        id: 129,
+        module: 'tf',
+        question: 'Keluar dari taman tanpa izin akan dikenakan denda sebesar RMB 10.000.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['B']
+      },
+      {
+        id: 130,
+        module: 'tf',
+        question: 'Karyawan yang perlu mengurus urusan pribadi secara langsung harus mengajukan cuti terlebih dahulu. Jumlah total hari cuti pribadi per tahun tidak boleh melebihi 30 hari.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['B']
+      },
+      {
+        id: 131,
+        module: 'tf',
+        question: 'Karyawan yang terbukti mencontek dalam ujian tingkat perusahaan akan dikenakan denda RMB 3.000 dan ditempatkan dalam masa percobaan.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['B']
+      },
+      {
+        id: 132,
+        module: 'tf',
+        question: 'Apabila ditemukan peralatan turbine yang memiliki sedikit cacat tetap boleh digunakan sampai peralatan tersebut rusak total.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['S']
+      },
+      {
+        id: 133,
+        module: 'tf',
+        question: 'Cuti karyawan harus dalam satuan minimal 0,5 hari; Periode kurang dari 0,5 hari akan dihitung sebagai 0,5 hari.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['B']
+      },
+      {
+        id: 134,
+        module: 'tf',
+        question: 'Sebelum start turbin 30MW, tekanan oli pelumas di header bearing harus mencapai minimal 1.5 bar dan suhu oli masuk bearing 40 °C - 45 °C.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['B']
+      },
+      {
+        id: 135,
+        module: 'tf',
+        question: 'Pada saat warming turbin, perbedaan suhu antara uap masuk dan metal turbin tidak boleh lebih dari 50 °C untuk mencegah thermal stress.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['B']
+      },
+      {
+        id: 136,
+        module: 'tf',
+        question: 'Jacking Oil Pump wajib dioperasikan terus menerus selama turbin berputar di bawah 500 RPM dan dimatikan jika RPM > 500 RPM.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['B']
+      },
+      {
+        id: 137,
+        module: 'tf',
+        question: 'Jika terjadi trip turbin, DC LO Pump akan otomatis start jika tekanan oli pelumas < 1.2 bar untuk melindungi bearing saat coast down.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['B']
+      },
+      {
+        id: 138,
+        module: 'tf',
+        question: 'Setelah turbin stop, Turning Gear harus dijalankan minimal 2 jam saja, lalu boleh langsung dimatikan tanpa melihat suhu metal turbin.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['S']
+      },
+      {
+        id: 139,
+        module: 'tf',
+        question: 'Simbol K3 yang berwarna kuning menandakan peringatan kewaspadaan.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['B']
+      },
+      {
+        id: 140,
+        module: 'tf',
+        question: 'Upaya pencegahan lebih baik daripada upaya pengobatan terhadap kecelakaan atau akibat kerja, sebagai alternatif terakhir dari pencegahan dalam hirarki pengendalian bahaya adalah Alat Pelindung Diri.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['B']
+      },
+      {
+        id: 141,
+        module: 'tf',
+        question: 'Setiap kecelakaan yang terjadi, maka akan ada rekomendasi atau tindakan perbaikan dari kecelakaan tersebut, tujuan dari rekomendasi tindakan perbaikan adalah Agar kecelakaan Tersebut Tidak Terulang Kembali.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['B']
+      },
+      {
+        id: 142,
+        module: 'tf',
+        question: 'Warna biru yang digunakan dalam sign menandakan "Kewajiban".',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['B']
+      },
+      {
+        id: 143,
+        module: 'tf',
+        question: 'Pekerja yang perlu waktu menyelesaikan pekerjaan 5-10 menit tidak perlu menggunakan APD.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['S']
+      },
+      {
+        id: 144,
+        module: 'tf',
+        question: 'Tindakan pembetulan dan pencegahan yang mendasar merupakan salah satu keuntungan dari Inspeksi.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['B']
+      },
+      {
+        id: 145,
+        module: 'tf',
+        question: 'Safety line kuning artinya area berbahaya dimana setiap orang yang melintas harus berhati-hati.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['B']
+      },
+      {
+        id: 146,
+        module: 'tf',
+        question: 'Masa berlaku Surat Peringatan I, Surat Peringatan II, Surat Peringatan III adalah 6 bulan.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['B']
+      },
+      {
+        id: 147,
+        module: 'tf',
+        question: 'Bagi karyawan yang telah bekerja terus menerus selama satu tahun mendapatkan cuti tahunan selama 12 hari.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['B']
+      },
+      {
+        id: 148,
+        module: 'tf',
+        question: 'Mangkir 4 hari dapat dilakukan pemutusan hubungan kerja.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['S']
+      },
+      {
+        id: 149,
+        module: 'tf',
+        question: 'Surat Keterangan Sakit (SKS) wajib dikumpul paling lambat 1 hari.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['S']
+      },
+      {
+        id: 150,
+        module: 'tf',
+        question: 'Surat yang digunakan untuk pencairan BPJS adalah surat keterangan tidak aktif bekerja.',
+        options: { B: 'Benar', S: 'Salah' },
+        answer: ['B']
+      }
+    ];
+
+    // =========================================================================
+    // KONFIGURASI MODUL & STATE APLIKASI
+    // =========================================================================
+    const MODULES = [
+      {
+        id: 'pg',
+        title: 'Pilihan Ganda',
+        subtitle: 'Nomor 1 – 68 (Pilih 1 jawaban)',
+        total: 68,
+        icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg>`
+      },
+      {
+        id: 'multi',
+        title: 'Multi Jawaban',
+        subtitle: 'Nomor 69 – 113 (Pilih semua yang sesuai)',
+        total: 45,
+        icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" stroke-width="2"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12l3 3 5-6"/></svg>`
+      },
+      {
+        id: 'tf',
+        title: 'Benar / Salah',
+        subtitle: 'Nomor 114 – 150 (Tentukan pernyataan)',
+        total: 37,
+        icon: `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>`
+      }
+    ];
+
+    const STORAGE_KEY = 'esimulator_turbin_lvl1_v1';
+
+    let state = {
+      activeModule: 'pg',
+      viewMode: 'intro', // 'intro' | 'quiz' | 'report'
+      currentIndexByModule: { pg: 0, multi: 0, tf: 0 },
+      answers: {}, // { [questionId]: { selected: ['A'], submitted: true, isCorrect: true } }
+      reportFilter: 'all', // 'all' | 'wrong'
+      reportModuleFilter: 'all' // 'all' | 'pg' | 'multi' | 'tf'
+    };
+
+    // Load saved progress from localStorage
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        console.warn('Gagal memuat state dari localStorage:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Gagal menyimpan state ke localStorage:', e);
+      }
+    }
+
+    // =========================================================================
+    // HELPER & CALCULATIONS
+    // =========================================================================
+    function getModuleQuestions(modId) {
+      return QUESTIONS.filter(q => q.module === modId);
+    }
+
+    function getModuleStats(modId) {
+      const qs = getModuleQuestions(modId);
+      let answered = 0;
+      let correct = 0;
+      let wrong = 0;
+
+      qs.forEach(q => {
+        const rec = state.answers[q.id];
+        if (rec && rec.submitted) {
+          answered++;
+          if (rec.isCorrect) correct++;
+          else wrong++;
+        }
+      });
+
+      const score = qs.length > 0 ? Math.round((correct / qs.length) * 1000) / 10 : 0;
+      return {
+        total: qs.length,
+        answered,
+        correct,
+        wrong,
+        unanswered: qs.length - answered,
+        score
+      };
+    }
+
+    function getOverallStats() {
+      let answered = 0;
+      let correct = 0;
+      let wrong = 0;
+
+      QUESTIONS.forEach(q => {
+        const rec = state.answers[q.id];
+        if (rec && rec.submitted) {
+          answered++;
+          if (rec.isCorrect) correct++;
+          else wrong++;
+        }
+      });
+
+      const total = QUESTIONS.length;
+      const score = Math.round((correct / total) * 1000) / 10;
+      return {
+        total,
+        answered,
+        correct,
+        wrong,
+        unanswered: total - answered,
+        score
+      };
+    }
+
+    function arraysEqual(a, b) {
+      if (a.length !== b.length) return false;
+      const s1 = [...a].sort();
+      const s2 = [...b].sort();
+      return s1.every((val, idx) => val === s2[idx]);
+    }
+
+    function showToast(msg, isSuccess = true) {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toast-icon');
+      const text = document.getElementById('toast-msg');
+      icon.textContent = isSuccess ? '✓' : '!';
+      icon.className = isSuccess ? 'text-emerald-400 font-bold' : 'text-amber-400 font-bold';
+      text.textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2800);
+    }
+
+    // =========================================================================
+    // NAVIGATION & UI ACTIONS
+    // =========================================================================
+    function toggleSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebar-overlay');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => toggleSidebar(true));
+
+    function selectModule(modId) {
+      state.activeModule = modId;
+      const stats = getModuleStats(modId);
+      // Jika sudah ada progres di modul ini, langsung buka kuis di nomor terakhir; jika belum, tampilkan layar intro modul
+      state.viewMode = stats.answered > 0 ? 'quiz' : 'intro';
+      saveState();
+      toggleSidebar(false);
+      renderAll();
+    }
+
+    function startModuleQuiz() {
+      state.viewMode = 'quiz';
+      saveState();
+      renderAll();
+    }
+
+    function jumpToQuestion(index) {
+      state.currentIndexByModule[state.activeModule] = index;
+      state.viewMode = 'quiz';
+      saveState();
+      toggleSidebar(false);
+      renderAll();
+    }
+
+    function openScoreReport() {
+      state.viewMode = 'report';
+      saveState();
+      toggleSidebar(false);
+      renderAll();
+    }
+
+    function showResetModal() {
+      const modal = document.getElementById('reset-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function hideResetModal() {
+      const modal = document.getElementById('reset-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmReset() {
+      state = {
+        activeModule: 'pg',
+        viewMode: 'intro',
+        currentIndexByModule: { pg: 0, multi: 0, tf: 0 },
+        answers: {},
+        reportFilter: 'all',
+        reportModuleFilter: 'all'
+      };
+      saveState();
+      hideResetModal();
+      toggleSidebar(false);
+      renderAll();
+      showToast('Seluruh progres & skor berhasil direset.');
+    }
+
+    // =========================================================================
+    // QUESTION INTERACTION LOGIC
+    // =========================================================================
+    function toggleOption(questionId, optionKey, isMulti) {
+      const existing = state.answers[questionId];
+      if (existing && existing.submitted) return; // Terkunci setelah diperiksa
+
+      let currentSelected = existing ? [...existing.selected] : [];
+
+      if (isMulti) {
+        if (currentSelected.includes(optionKey)) {
+          currentSelected = currentSelected.filter(k => k !== optionKey);
+        } else {
+          currentSelected.push(optionKey);
+        }
+      } else {
+        currentSelected = [optionKey];
+      }
+
+      state.answers[questionId] = {
+        selected: currentSelected,
+        submitted: false,
+        isCorrect: false
+      };
+      saveState();
+      renderMain();
+    }
+
+    function submitAnswer(questionId) {
+      const q = QUESTIONS.find(item => item.id === questionId);
+      const rec = state.answers[questionId];
+
+      if (!rec || !rec.selected || rec.selected.length === 0) {
+        showToast('Silakan pilih jawaban terlebih dahulu!', false);
+        return;
+      }
+
+      const isCorrect = arraysEqual(rec.selected, q.answer);
+      state.answers[questionId] = {
+        selected: rec.selected,
+        submitted: true,
+        isCorrect
+      };
+      saveState();
+      renderAll();
+    }
+
+    function nextQuestion() {
+      const modQuestions = getModuleQuestions(state.activeModule);
+      const idx = state.currentIndexByModule[state.activeModule];
+
+      if (idx < modQuestions.length - 1) {
+        state.currentIndexByModule[state.activeModule] = idx + 1;
+        saveState();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        // Selesai modul ini -> arahkan ke halaman laporan skor
+        openScoreReport();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function prevQuestion() {
+      const idx = state.currentIndexByModule[state.activeModule];
+      if (idx > 0) {
+        state.currentIndexByModule[state.activeModule] = idx - 1;
+        saveState();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // =========================================================================
+    // RENDERING FUNCTIONS
+    // =========================================================================
+    function renderSidebar() {
+      const moduleContainer = document.getElementById('module-cards');
+      moduleContainer.innerHTML = MODULES.map(mod => {
+        const stats = getModuleStats(mod.id);
+        const isActive = state.activeModule === mod.id && state.viewMode !== 'report';
+        const pct = Math.round((stats.answered / stats.total) * 100);
+
+        return `
+          <button
+            onclick="selectModule('${mod.id}')"
+            class="w-full text-left p-3.5 rounded-xl border transition-all duration-150 ${
+              isActive
+                ? 'bg-indigo-50/80 border-indigo-300 shadow-xs ring-1 ring-indigo-200'
+                : 'bg-white border-slate-200/80 hover:border-slate-300 hover:bg-slate-50'
+            }"
+          >
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="${isActive ? 'text-indigo-600' : 'text-slate-500'}">
+                  ${mod.icon}
+                </span>
+                <span class="font-semibold text-sm ${isActive ? 'text-indigo-950' : 'text-slate-700'}">
+                  ${mod.title}
+                </span>
+              </div>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${
+                stats.answered === stats.total
+                  ? 'bg-emerald-100 text-emerald-700'
+                  : 'bg-slate-100 text-slate-600'
+              }">
+                Skor: ${stats.score}
+              </span>
+            </div>
+
+            <div class="mt-2.5 flex items-center justify-between text-xs text-slate-500">
+              <span>Progress ${stats.answered} / ${stats.total}</span>
+              <span class="font-medium text-slate-600">${pct}%</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-200/80 rounded-full overflow-hidden mt-1.5">
+              <div class="h-full transition-all duration-300 rounded-full ${
+                stats.answered === stats.total ? 'bg-emerald-500' : 'bg-indigo-600'
+              }" style="width: ${pct}%"></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      // Render Question Grid for Active Module
+      const activeModObj = MODULES.find(m => m.id === state.activeModule);
+      document.getElementById('nav-module-badge').textContent = activeModObj.title;
+
+      const modQs = getModuleQuestions(state.activeModule);
+      const currentIdx = state.currentIndexByModule[state.activeModule];
+      const gridContainer = document.getElementById('question-grid');
+
+      gridContainer.innerHTML = modQs.map((q, idx) => {
+        const rec = state.answers[q.id];
+        const isCurrent = state.viewMode === 'quiz' && idx === currentIdx;
+
+        let btnClass = 'bg-slate-100 text-slate-600 hover:bg-slate-200 border-transparent';
+        if (rec && rec.submitted) {
+          btnClass = rec.isCorrect
+            ? 'bg-emerald-500 text-white border-emerald-600 font-semibold'
+            : 'bg-rose-500 text-white border-rose-600 font-semibold';
+        }
+        if (isCurrent) {
+          btnClass += ' ring-2 ring-indigo-600 ring-offset-1';
+        }
+
+        return `
+          <button
+            onclick="jumpToQuestion(${idx})"
+            class="h-8 rounded-lg text-xs border transition flex items-center justify-center ${btnClass}"
+            title="Soal Nomor ${q.id}"
+          >
+            ${q.id}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderIntroView() {
+      const mod = MODULES.find(m => m.id === state.activeModule);
+      const stats = getModuleStats(mod.id);
+      const overall = getOverallStats();
+
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 sm:p-10 text-center fade-in">
+          <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-5 shadow-2xs">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+            </svg>
+          </div>
+
+          <span class="inline-block text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full mb-3">
+            Modul Aktif: ${mod.title} (${mod.total} Soal)
+          </span>
+
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            Mulai Simulasi Ujian
+          </h2>
+          <p class="text-sm sm:text-base text-slate-500 max-w-xl mx-auto mt-3 leading-relaxed">
+            Pilih jenis ujian yang ingin Anda kerjakan melalui sidebar. Setiap jenis soal memberikan perhitungan nilai secara independen maupun skor total keseluruhan (150 soal).
+          </p>
+
+          <!-- Rules Info Box -->
+          <div class="mt-6 bg-slate-50 border border-slate-200/80 rounded-xl p-4 max-w-xl mx-auto text-left flex items-start gap-3">
+            <div class="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
+              i
+            </div>
+            <div class="text-xs sm:text-sm text-slate-600 space-y-1">
+              <p class="font-semibold text-slate-800">Aturan Pengerjaan Simulasi:</p>
+              <p>Anda wajib memilih jawaban dan menekan tombol <strong>"Periksa Jawaban"</strong> terlebih dahulu. Jika jawaban <strong>Salah</strong>, sistem akan menandai jawaban Anda sebagai salah dan menampilkan <strong>kunci jawaban yang benar</strong> sebagai pengetahuan sebelum lanjut ke soal berikutnya.</p>
+            </div>
+          </div>
+
+          <!-- Quick Summary Cards -->
+          <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto mt-6">
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+              <p class="text-[11px] text-slate-400 font-medium">Soal Modul Ini</p>
+              <p class="text-lg font-bold text-slate-800 mt-0.5">${mod.total} Butir</p>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+              <p class="text-[11px] text-slate-400 font-medium">Sudah Dikerjakan</p>
+              <p class="text-lg font-bold text-indigo-600 mt-0.5">${stats.answered} / ${mod.total}</p>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+              <p class="text-[11px] text-slate-400 font-medium">Total Semua Modul</p>
+              <p class="text-lg font-bold text-emerald-600 mt-0.5">${overall.answered} / 150</p>
+            </div>
+          </div>
+
+          <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button
+              onclick="startModuleQuiz()"
+              class="w-full sm:w-auto px-8 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm rounded-xl shadow-sm transition transform active:scale-[0.99]"
+            >
+              ${stats.answered > 0 ? 'Lanjutkan Mengerjakan' : 'Mulai Mengerjakan'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQuizView() {
+      const mod = MODULES.find(m => m.id === state.activeModule);
+      const modQs = getModuleQuestions(state.activeModule);
+      const idx = state.currentIndexByModule[state.activeModule];
+      const q = modQs[idx];
+      const rec = state.answers[q.id] || { selected: [], submitted: false, isCorrect: false };
+      const isMulti = q.module === 'multi';
+      const isSubmitted = rec.submitted;
+
+      const optionKeys = Object.keys(q.options);
+
+      // Build Options HTML
+      const optionsHtml = optionKeys.map(key => {
+        const isSelected = rec.selected.includes(key);
+        const isKeyAnswer = q.answer.includes(key);
+
+        let cardStyle = 'bg-white border-slate-200 hover:border-indigo-300 hover:bg-slate-50/70';
+        let badgeStyle = 'bg-slate-100 text-slate-700 border-slate-200';
+        let statusIcon = '';
+
+        if (!isSubmitted) {
+          if (isSelected) {
+            cardStyle = 'bg-indigo-50/80 border-indigo-500 ring-1 ring-indigo-500';
+            badgeStyle = 'bg-indigo-600 text-white border-indigo-600';
+          }
+        } else {
+          // After submission visual feedback
+          if (isKeyAnswer && isSelected) {
+            // User chose correctly
+            cardStyle = 'bg-emerald-50 border-emerald-500 ring-1 ring-emerald-500';
+            badgeStyle = 'bg-emerald-600 text-white border-emerald-600';
+            statusIcon = `<span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full shrink-0">✓ Jawaban Tepat</span>`;
+          } else if (isKeyAnswer && !isSelected) {
+            // Missed correct answer
+            cardStyle = 'bg-emerald-50/80 border-emerald-400 border-dashed';
+            badgeStyle = 'bg-emerald-600 text-white border-emerald-600';
+            statusIcon = `<span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full shrink-0">✓ Kunci Benar</span>`;
+          } else if (!isKeyAnswer && isSelected) {
+            // User chose wrong answer
+            cardStyle = 'bg-rose-50 border-rose-500 ring-1 ring-rose-500';
+            badgeStyle = 'bg-rose-600 text-white border-rose-600';
+            statusIcon = `<span class="text-xs font-bold text-rose-700 bg-rose-100 px-2.5 py-1 rounded-full shrink-0">✕ Pilihan Salah</span>`;
+          } else {
+            cardStyle = 'bg-slate-50/60 border-slate-200 opacity-60';
+          }
+        }
+
+        return `
+          <button
+            type="button"
+            onclick="toggleOption(${q.id}, '${key}', ${isMulti})"
+            ${isSubmitted ? 'disabled' : ''}
+            class="w-full text-left p-4 rounded-xl border transition-all duration-150 flex items-start sm:items-center justify-between gap-3 ${cardStyle} ${isSubmitted ? 'cursor-default' : 'cursor-pointer'}"
+          >
+            <div class="flex items-start gap-3.5">
+              <span class="w-7 h-7 rounded-lg border text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 sm:mt-0 transition ${badgeStyle}">
+                ${key}
+              </span>
+              <span class="text-sm sm:text-[15px] text-slate-800 leading-snug font-medium">
+                ${q.options[key]}
+              </span>
+            </div>
+            ${statusIcon}
+          </button>
+        `;
+      }).join('');
+
+      // Feedback Banner after Submit
+      let feedbackHtml = '';
+      if (isSubmitted) {
+        if (rec.isCorrect) {
+          feedbackHtml = `
+            <div class="mt-6 p-4 sm:p-5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 fade-in">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold shrink-0">
+                  ✓
+                </div>
+                <div>
+                  <h4 class="font-bold text-sm sm:text-base text-emerald-900">Jawaban Anda Benar!</h4>
+                  <p class="text-xs sm:text-sm text-emerald-700 mt-0.5">
+                    Pilihan Anda (<strong>${rec.selected.sort().join(', ')}</strong>) sesuai dengan kunci jawaban resmi. Silakan lanjut ke soal berikutnya.
+                  </p>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          const correctDescriptions = q.answer
+            .map(k => `<li class="mt-1"><strong>${k}.</strong> ${q.options[k]}</li>`)
+            .join('');
+
+          feedbackHtml = `
+            <div class="mt-6 p-4 sm:p-5 rounded-xl bg-rose-50 border border-rose-200 text-rose-950 fade-in">
+              <div class="flex items-start gap-3">
+                <div class="w-8 h-8 rounded-full bg-rose-600 text-white flex items-center justify-center font-bold shrink-0 mt-0.5">
+                  ✕
+                </div>
+                <div class="flex-1">
+                  <h4 class="font-bold text-sm sm:text-base text-rose-900">Jawaban Anda Salah!</h4>
+                  <p class="text-xs sm:text-sm text-rose-700 mt-0.5">
+                    Anda memilih: <strong>${rec.selected.sort().join(', ')}</strong> (dicatat sebagai salah pada perhitungan skor).
+                  </p>
+                  <div class="mt-3 pt-3 border-t border-rose-200/80 bg-white/80 rounded-lg p-3">
+                    <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                      Kunci Jawaban yang Benar (${q.answer.join(', ')}):
+                    </p>
+                    <ul class="text-xs sm:text-sm text-slate-800 list-none mt-1">
+                      ${correctDescriptions}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      const modStats = getModuleStats(state.activeModule);
+
+      return `
+        <div class="space-y-4 fade-in">
+          <!-- Top Breadcrumb & Live Module Score -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 px-4 py-3 sm:px-6 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700">
+                ${mod.title}
+              </span>
+              <span class="text-xs sm:text-sm font-semibold text-slate-600">
+                Soal ${idx + 1} dari ${modQs.length} <span class="text-slate-400">(No. #${q.id})</span>
+              </span>
+            </div>
+            <div class="flex items-center gap-3 text-xs">
+              <span class="text-emerald-600 font-semibold">Benar: ${modStats.correct}</span>
+              <span class="text-rose-600 font-semibold">Salah: ${modStats.wrong}</span>
+              <span class="bg-slate-100 text-slate-800 font-bold px-2.5 py-1 rounded-lg">Skor Modul: ${modStats.score}</span>
+            </div>
+          </div>
+
+          <!-- Question Card -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-8 shadow-xs">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">
+                Pertanyaan Nomor ${q.id}
+              </span>
+              ${
+                isMulti
+                  ? `<span class="text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">Multi Jawaban — Pilih semua jawaban yang sesuai</span>`
+                  : `<span class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">Pilih 1 jawaban yang tepat</span>`
+              }
+            </div>
+
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed mb-6">
+              ${q.question}
+            </h3>
+
+            <!-- Options List -->
+            <div class="space-y-3">
+              ${optionsHtml}
+            </div>
+
+            <!-- Feedback Banner (Shown after Check Answer) -->
+            ${feedbackHtml}
+
+            <!-- Action Controls -->
+            <div class="mt-8 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                onclick="prevQuestion()"
+                ${idx === 0 ? 'disabled' : ''}
+                class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold text-sm transition disabled:opacity-40 disabled:pointer-events-none"
+              >
+                ← Sebelumnya
+              </button>
+
+              <div class="flex items-center gap-3 ml-auto">
+                ${
+                  !isSubmitted
+                    ? `
+                      <button
+                        type="button"
+                        onclick="submitAnswer(${q.id})"
+                        ${rec.selected.length === 0 ? 'disabled' : ''}
+                        class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-xs transition disabled:opacity-40 disabled:cursor-not-allowed"
+                      >
+                        Periksa Jawaban
+                      </button>
+                    `
+                    : `
+                      <button
+                        type="button"
+                        onclick="nextQuestion()"
+                        class="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm shadow-xs transition flex items-center gap-2"
+                      >
+                        ${idx < modQs.length - 1 ? 'Soal Berikutnya →' : 'Lihat Rekap Skor Modul →'}
+                      </button>
+                    `
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setReportFilter(type, value) {
+      if (type === 'status') state.reportFilter = value;
+      if (type === 'module') state.reportModuleFilter = value;
+      saveState();
+      renderMain();
+    }
+
+    function renderReportView() {
+      const overall = getOverallStats();
+      const isPassed = overall.score >= 75;
+
+      const moduleBreakdownHtml = MODULES.map(mod => {
+        const s = getModuleStats(mod.id);
+        return `
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-sm text-slate-800">${mod.title}</span>
+                <span class="text-xs font-semibold text-slate-500">${s.answered}/${s.total} Soal</span>
+              </div>
+              <div class="mt-3 flex items-baseline gap-2">
+                <span class="text-2xl font-extrabold text-indigo-600">${s.score}</span>
+                <span class="text-xs text-slate-400">/ 100</span>
+              </div>
+            </div>
+            <div class="mt-3 pt-3 border-t border-slate-200/70 flex items-center justify-between text-xs">
+              <span class="text-emerald-600 font-semibold">✓ ${s.correct} Benar</span>
+              <span class="text-rose-600 font-semibold">✕ ${s.wrong} Salah</span>
+              <span class="text-slate-400">${s.unanswered} Sisa</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Filter questions for review list
+      let reviewList = QUESTIONS.filter(q => {
+        const rec = state.answers[q.id];
+        if (!rec || !rec.submitted) return false;
+        if (state.reportFilter === 'wrong' && rec.isCorrect) return false;
+        if (state.reportModuleFilter !== 'all' && q.module !== state.reportModuleFilter) return false;
+        return true;
+      });
+
+      const reviewHtml = reviewList.length === 0
+        ? `<div class="text-center py-10 text-sm text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+            Belum ada data soal yang sesuai filter ini.
+           </div>`
+        : reviewList.map(q => {
+            const rec = state.answers[q.id];
+            const modObj = MODULES.find(m => m.id === q.module);
+            return `
+              <div class="p-4 rounded-xl border ${rec.isCorrect ? 'bg-white border-slate-200' : 'bg-rose-50/40 border-rose-200'}">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">#${q.id}</span>
+                    <span class="text-xs font-medium text-slate-500">${modObj.title}</span>
+                  </div>
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${
+                    rec.isCorrect ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
+                  }">
+                    ${rec.isCorrect ? '✓ Benar' : '✕ Salah'}
+                  </span>
+                </div>
+                <p class="text-sm font-semibold text-slate-800">${q.question}</p>
+                <div class="mt-2.5 text-xs space-y-1">
+                  <p class="${rec.isCorrect ? 'text-emerald-700' : 'text-rose-700'}">
+                    Jawaban Anda: <strong>${rec.selected.sort().join(', ')}</strong>
+                  </p>
+                  ${
+                    !rec.isCorrect
+                      ? `<p class="text-emerald-700">
+                          Kunci Benar: <strong>${q.answer.join(', ')}</strong> — ${q.answer.map(k => q.options[k]).join(' | ')}
+                         </p>`
+                      : ''
+                  }
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      return `
+        <div class="space-y-6 fade-in">
+          <!-- Overall Score Summary Card -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-8 shadow-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Laporan Evaluasi Simulasi</span>
+                <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Rekapitulasi Nilai Akhir</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                  Perhitungan otomatis berdasarkan 150 soal resmi Petugas Turbine Level 1.
+                </p>
+              </div>
+              <div class="bg-[#0f172a] text-white px-6 py-4 rounded-2xl text-center shrink-0">
+                <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Total Skor Gabungan</p>
+                <p class="text-3xl sm:text-4xl font-extrabold text-emerald-400 mt-0.5">${overall.score}</p>
+                <p class="text-[11px] text-slate-300 mt-1">${overall.correct} Benar dari 150 Soal</p>
+              </div>
+            </div>
+
+            <!-- Status Banner -->
+            <div class="mt-5 p-4 rounded-xl flex flex-wrap items-center justify-between gap-3 ${
+              overall.answered < 150
+                ? 'bg-amber-50 border border-amber-200 text-amber-900'
+                : isPassed
+                  ? 'bg-emerald-50 border border-emerald-200 text-emerald-900'
+                  : 'bg-rose-50 border border-rose-200 text-rose-900'
+            }">
+              <div class="text-xs sm:text-sm">
+                <strong>Status Pengerjaan:</strong>
+                ${
+                  overall.answered < 150
+                    ? `Anda baru menyelesaikan <strong>${overall.answered} dari 150 soal</strong> (${overall.unanswered} soal belum dikerjakan).`
+                    : isPassed
+                      ? `Selamat! Anda mencapai skor <strong>${overall.score}</strong> (Lulus / Kompeten ≥ 75).`
+                      : `Skor akhir Anda <strong>${overall.score}</strong> (Belum mencapai batas kelulusan 75). Silakan tinjau kembali soal yang salah di bawah.`
+                }
+              </div>
+              <button
+                onclick="selectModule('${state.activeModule}')"
+                class="px-4 py-2 bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-semibold text-xs rounded-lg shadow-2xs transition"
+              >
+                Kembali ke Soal
+              </button>
+            </div>
+
+            <!-- 3 Modules Independent Score Cards -->
+            <div class="mt-6">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Rincian Nilai Independen per Modul</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                ${moduleBreakdownHtml}
+              </div>
+            </div>
+          </div>
+
+          <!-- Detailed Question Review Section -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-8 shadow-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+              <div>
+                <h3 class="text-lg font-bold text-slate-900">Ulasan Jawaban & Pembahasan Kunci</h3>
+                <p class="text-xs text-slate-500">Tinjau kembali soal yang telah Anda kerjakan beserta kunci jawabannya.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <select
+                  onchange="setReportFilter('module', this.value)"
+                  class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none"
+                >
+                  <option value="all" ${state.reportModuleFilter === 'all' ? 'selected' : ''}>Semua Modul</option>
+                  <option value="pg" ${state.reportModuleFilter === 'pg' ? 'selected' : ''}>Pilihan Ganda</option>
+                  <option value="multi" ${state.reportModuleFilter === 'multi' ? 'selected' : ''}>Multi Jawaban</option>
+                  <option value="tf" ${state.reportModuleFilter === 'tf' ? 'selected' : ''}>Benar / Salah</option>
+                </select>
+                <button
+                  onclick="setReportFilter('status', 'all')"
+                  class="text-xs font-semibold px-3 py-2 rounded-lg border transition ${
+                    state.reportFilter === 'all'
+                      ? 'bg-indigo-600 text-white border-indigo-600'
+                      : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                  }"
+                >
+                  Semua Dijawab (${overall.answered})
+                </button>
+                <button
+                  onclick="setReportFilter('status', 'wrong')"
+                  class="text-xs font-semibold px-3 py-2 rounded-lg border transition ${
+                    state.reportFilter === 'wrong'
+                      ? 'bg-rose-600 text-white border-rose-600'
+                      : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                  }"
+                >
+                  Hanya Salah (${overall.wrong})
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-3 max-h-[540px] overflow-y-auto pr-1">
+              ${reviewHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMain() {
+      const container = document.getElementById('app-container');
+      if (state.viewMode === 'intro') {
+        container.innerHTML = renderIntroView();
+      } else if (state.viewMode === 'quiz') {
+        container.innerHTML = renderQuizView();
+      } else {
+        container.innerHTML = renderReportView();
+      }
+    }
+
+    function renderAll() {
+      renderSidebar();
+      renderMain();
+    }
+
+    // Initialize Application on Load
+    window.onload = function () {
+      loadState();
+      renderAll();
+    };
+  </script>
+</body>
+</html>
